@@ -1,0 +1,122 @@
+CREATE DATABASE QuanLyMayAnhDB;
+GO
+USE QuanLyMayAnhDB;
+GO
+
+CREATE TABLE TaiKhoan (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    TenDangNhap NVARCHAR(50) UNIQUE NOT NULL,
+    MatKhau NVARCHAR(255) NOT NULL, 
+    HoTen NVARCHAR(100) NOT NULL,
+    VaiTro NVARCHAR(50) DEFAULT N'Nhân viên', 
+    TrangThai BIT DEFAULT 1, 
+    NgayTao DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE DanhMuc (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    TenDanhMuc NVARCHAR(100) NOT NULL,
+    MoTa NVARCHAR(255)
+);
+
+CREATE TABLE ThietBi (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    TenThietBi NVARCHAR(200) NOT NULL,
+    ThuongHieu NVARCHAR(50) NOT NULL,
+    SoSerial NVARCHAR(100) UNIQUE NOT NULL,
+    HinhAnh NVARCHAR(500), 
+    TrangThai NVARCHAR(50) DEFAULT N'Sẵn sàng', 
+    GiaTien DECIMAL(18, 0) NOT NULL,
+    DanhMucId INT FOREIGN KEY REFERENCES DanhMuc(Id),
+    NgayNhap DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE KhachHang (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    HoTen NVARCHAR(150) NOT NULL,
+    SoDienThoai NVARCHAR(20) NOT NULL,
+    Email NVARCHAR(100),
+    DiaChi NVARCHAR(255)
+);
+
+CREATE TABLE GiaoDich (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    KhachHangId INT FOREIGN KEY REFERENCES KhachHang(Id),
+    TaiKhoanId INT FOREIGN KEY REFERENCES TaiKhoan(Id), 
+    LoaiGiaoDich NVARCHAR(50) NOT NULL,
+    TongTien DECIMAL(18, 0) NOT NULL,
+    NgayGiaoDich DATETIME DEFAULT GETDATE(),
+    TrangThai NVARCHAR(50) DEFAULT N'Hoàn thành' 
+);
+
+CREATE TABLE ChiTietGiaoDich (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    GiaoDichId INT FOREIGN KEY REFERENCES GiaoDich(Id),
+    ThietBiId INT FOREIGN KEY REFERENCES ThietBi(Id),
+    GiaTien DECIMAL(18, 0) NOT NULL,
+    GhiChu NVARCHAR(255)
+);
+GO
+
+-- Mẫu 
+-- Thêm Tài khoản & Danh mục
+INSERT INTO TaiKhoan (TenDangNhap, MatKhau, HoTen, VaiTro) VALUES 
+('admin', '123456', N'Nguyễn Văn Minh', N'Quản trị viên'),
+('nhanvien1', '123456', N'Trần Tuấn Anh', N'Nhân viên');
+
+INSERT INTO DanhMuc (TenDanhMuc, MoTa) VALUES 
+(N'Body Máy Ảnh', N'Thân máy ảnh kĩ thuật số'),
+(N'Ống Kính (Lens)', N'Các loại ống kính rời'),
+(N'Phụ Kiện', N'Tripod, Pin, Thẻ nhớ, Gimbal');
+
+-- Thêm 16 Thiết bị với đường dẫn ảnh chuẩn 100%
+INSERT INTO ThietBi (TenThietBi, ThuongHieu, SoSerial, HinhAnh, TrangThai, GiaTien, DanhMucId) 
+VALUES 
+(N'Canon EOS R kit RF24', N'Canon', N'CN-001', N'/lib/images/Canon EOS R kit RF24.png', N'Sẵn sàng', 45000000, 1),
+(N'Canon EOS R3', N'Canon', N'CN-002', N'/lib/images/Canon EOS R3.png', N'Đang thuê', 120000000, 1),
+(N'Canon EOS R50 Kit', N'Canon', N'CN-003', N'/lib/images/Canon EOS R50 Kit.png', N'Sẵn sàng', 20000000, 1),
+(N'Canon EOS R50 V', N'Canon', N'CN-004', N'/lib/images/Canon EOS R50 V.png', N'Sẵn sàng', 19000000, 1),
+(N'Canon EOS R8 Kit RF', N'Canon', N'CN-005', N'/lib/images/Canon EOS R8 Kit RF.png', N'Đang sửa', 35000000, 1),
+(N'Canon G7 X Mark III', N'Canon', N'CN-006', N'/lib/images/Canon G7 X Mark III Powershot.png', N'Sẵn sàng', 18000000, 1),
+(N'Fujifilm X-M5', N'Fujifilm', N'FJ-001', N'/lib/images/Fujifilm X-M5.png', N'Sẵn sàng', 22000000, 1),
+(N'Fujifilm X-T30 Mark II', N'Fujifilm', N'FJ-002', N'/lib/images/Fujifilm X-T30 Mark II.png', N'Đang thuê', 25000000, 1),
+(N'Fujifilm X-T5', N'Fujifilm', N'FJ-003', N'/lib/images/Fujifilm X-T5.png', N'Sẵn sàng', 42000000, 1),
+(N'Fujifilm X-T50', N'Fujifilm', N'FJ-004', N'/lib/images/Fujifilm X-T50.png', N'Sẵn sàng', 38000000, 1),
+(N'OM SYSTEM OM-1 Mark II', N'OM SYSTEM', N'OM-001', N'/lib/images/OM SYSTEM OM-1 Mark II.png', N'Sẵn sàng', 50000000, 1),
+(N'OM SYSTEM OM-3', N'OM SYSTEM', N'OM-002', N'/lib/images/OM SYSTEM OM-3.png', N'Sẵn sàng', 30000000, 1),
+(N'OM SYSTEM E-M10 Mark IV', N'OM SYSTEM', N'OM-003', N'/lib/images/OM SYSTEM OM-D E-M10 Mark IV.png', N'Sẵn sàng', 18000000, 1),
+(N'OM SYSTEM Tough TG-7', N'OM SYSTEM', N'OM-004', N'/lib/images/OM SYSTEM Tough TG-7.png', N'Sẵn sàng', 12000000, 1),
+(N'Sony ZV-1', N'Sony', N'SN-001', N'/lib/images/Sony ZV-1.png', N'Sẵn sàng', 16000000, 1),
+(N'Sony ZV-E10', N'Sony', N'SN-002', N'/lib/images/Sony ZV-E10.png', N'Đang thuê', 18000000, 1);
+GO
+-- Thêm Khách hàng & Giao dịch mẫu
+INSERT INTO KhachHang (HoTen, SoDienThoai, Email, DiaChi) 
+VALUES 
+(N'Nguyễn Văn A', N'0901234567', N'nva@gmail.com', N'Hà Nội'),
+(N'Nguyễn Thị B', N'0987654321', N'ntb@gmail.com', N'TP.HCM');
+
+INSERT INTO GiaoDich (KhachHangId, TaiKhoanId, LoaiGiaoDich, TongTien) 
+VALUES 
+(1, 2, N'Cho thuê', 1500000),
+(2, 1, N'Bán', 55000000);
+
+INSERT INTO ChiTietGiaoDich (GiaoDichId, ThietBiId, GiaTien) 
+VALUES 
+(1, 2, 1500000), 
+(2, 1, 55000000); 
+GO
+
+CREATE TABLE ThongSo (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    ThietBiId INT NOT NULL,
+    TieuDe NVARCHAR(500) NOT NULL,            
+    DoPhanGiai NVARCHAR(255) NULL,            
+    CamBien NVARCHAR(255) NULL,
+    TrongLuong NVARCHAR(255) NULL,
+    NoiDungBaiViet NVARCHAR(MAX) NULL,        
+    HinhAnh NVARCHAR(500) NULL,               
+    NgayDang DATETIME NOT NULL DEFAULT GETDATE(), 
+
+    CONSTRAINT FK_ThongSos_ThietBis FOREIGN KEY (ThietBiId) REFERENCES ThietBi(Id) ON DELETE CASCADE
+);
+GO
